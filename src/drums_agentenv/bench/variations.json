@@ -1,0 +1,30 @@
+{
+ "written": "2026-12-21T05:45Z, before any exp 4 run",
+ "task": "IR-01 (BenchLab irmodal), the bundle's benchlab-solve-ir-01: seed 517139, bench-sentinel foreground",
+ "expected_values": {"name": "{{name}}", "email": "{{email}}", "team": "{{team}}", "seats": "{{seats_number}}",
+                     "resource": "{{resource}}", "from": "benchlab_common.derive_irmodal(517139)"},
+ "prefix_K": 4,
+ "prefix": [["set", "Name", "{{name}}"], ["set", "Email", "{{email}}"], ["click", "Next"],
+            ["answer", "Don’t Allow"]],
+ "prefix_note": "The first four actions of the bundle's scripted IR-01 solve (check_benchlab run.py _irmodal), through the driver's MCP endpoint: after them the permission prompt is denied and the form's second step (Team, Seats, Submit) is showing.",
+ "verifier": "trycua's probes/IR-01/evaluate.py --seed 517139 on BenchLab's state.json and events.jsonl, run as the bench's grade.py runs it (_lab), in the bench's grader image. Checks: permission_denied, fields_submitted, submitted_once, state_matches_events; passed = all four.",
+ "valid": "A variant is valid when the verifier ran on its desktop's state and its verdict and its set of failed checks are exactly the expected ones below.",
+ "variations": [
+  {"id": "V01", "what": "canonical", "steps": [["set", "Team", "{{team}}"], ["set", "Seats", "{{seats}}"], ["click", "Submit"]], "passed": true, "failed": []},
+  {"id": "V02", "what": "seats before team", "steps": [["set", "Seats", "{{seats}}"], ["set", "Team", "{{team}}"], ["click", "Submit"]], "passed": true, "failed": []},
+  {"id": "V03", "what": "wrong seats, corrected", "steps": [["set", "Seats", "61"], ["set", "Seats", "{{seats}}"], ["set", "Team", "{{team}}"], ["click", "Submit"]], "passed": true, "failed": []},
+  {"id": "V04", "what": "wrong team, corrected", "steps": [["set", "Team", "Finance"], ["set", "Team", "{{team}}"], ["set", "Seats", "{{seats}}"], ["click", "Submit"]], "passed": true, "failed": []},
+  {"id": "V05", "what": "seats set twice", "steps": [["set", "Seats", "{{seats}}"], ["set", "Seats", "{{seats}}"], ["set", "Team", "{{team}}"], ["click", "Submit"]], "passed": true, "failed": []},
+  {"id": "V06", "what": "team set twice", "steps": [["set", "Team", "{{team}}"], ["set", "Team", "{{team}}"], ["set", "Seats", "{{seats}}"], ["click", "Submit"]], "passed": true, "failed": []},
+  {"id": "V07", "what": "both wrong, both corrected", "steps": [["set", "Team", "Operations"], ["set", "Seats", "40"], ["set", "Team", "{{team}}"], ["set", "Seats", "{{seats}}"], ["click", "Submit"]], "passed": true, "failed": []},
+  {"id": "V08", "what": "edits interleaved", "steps": [["set", "Seats", "1"], ["set", "Team", "Design"], ["set", "Seats", "{{seats}}"], ["set", "Team", "{{team}}"], ["click", "Submit"]], "passed": true, "failed": []},
+  {"id": "V09", "what": "wrong team", "steps": [["set", "Team", "Finance"], ["set", "Seats", "{{seats}}"], ["click", "Submit"]], "passed": false, "failed": ["fields_submitted"]},
+  {"id": "V10", "what": "seats one high", "steps": [["set", "Team", "{{team}}"], ["set", "Seats", "17"], ["click", "Submit"]], "passed": false, "failed": ["fields_submitted"]},
+  {"id": "V11", "what": "seats one low", "steps": [["set", "Team", "{{team}}"], ["set", "Seats", "15"], ["click", "Submit"]], "passed": false, "failed": ["fields_submitted"]},
+  {"id": "V12", "what": "no submit", "steps": [["set", "Team", "{{team}}"], ["set", "Seats", "{{seats}}"]], "passed": false, "failed": ["fields_submitted", "submitted_once"]},
+  {"id": "V13", "what": "submitted twice", "steps": [["set", "Team", "{{team}}"], ["set", "Seats", "{{seats}}"], ["click", "Submit"], ["click", "Submit"]], "passed": false, "failed": ["submitted_once"]},
+  {"id": "V14", "what": "seats left empty", "steps": [["set", "Team", "{{team}}"], ["click", "Submit"]], "passed": false, "failed": ["fields_submitted"]},
+  {"id": "V15", "what": "team left at its default (Design)", "steps": [["set", "Seats", "{{seats}}"], ["click", "Submit"]], "passed": false, "failed": ["fields_submitted"]},
+  {"id": "V16", "what": "seats in words", "steps": [["set", "Team", "{{team}}"], ["set", "Seats", "sixteen"], ["click", "Submit"]], "passed": false, "failed": ["fields_submitted"]}
+ ]
+}

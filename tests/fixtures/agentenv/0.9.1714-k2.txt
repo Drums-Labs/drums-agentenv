@@ -1,0 +1,47 @@
+Fetching task: id=@local/~/cdb/benchlab-solve-mb-10 version=latest...
+Found task: id=@local/~/cdb/benchlab-solve-mb-10 version=1 steps=11
+                                          _
+                __ _   __ _   ___  _ __  | |_    ___  _ __ __   __
+               / _` | / _` | / _ \| '_ \ | __|  / _ \| '_ \\ \ / /
+              | (_| || (_| ||  __/| | | || |_  |  __/| | | |\ V /
+               \__,_| \__, | \___||_| |_| \__|  \___||_| |_| \_/
+                      |___/
+
+[run 1] Submitted run local-d365a83c48f74bd4be7768b40d087d54 (instance @local/~/cdb/benchlab-solve-mb-10-4em0u275)
+[run 2] Submitted run local-a0f48b5dda184a33be57e935a50bb142 (instance @local/~/cdb/benchlab-solve-mb-10-ay30ic50)
+[run 1] Run RUNNING
+[run 2] Run RUNNING
+[run 1] Completed step [1/11]: deploy_env (id=env)
+[run 1] Completed step [2/11]: deploy_sandbox (id=sandbox)
+[run 1] Completed step [3/11]: run_docker_container (id=box)
+[run 2] Completed step [1/11]: deploy_env (id=env)
+[run 2] Completed step [2/11]: deploy_sandbox (id=sandbox)
+[run 2] Completed step [3/11]: run_docker_container (id=box)
+[run 1] Completed step [5/11]: load_artifact (id=load)
+[run 1] Completed step [6/11]: run_code (id=arm)
+[run 2] Completed step [5/11]: load_artifact (id=load)
+[run 2] Completed step [6/11]: run_code (id=arm)
+[run 1] Completed step [7/11]: run_code (id=solve)
+[run 1] Completed step [8/11]: run_code (id=disarm)
+[run 1] Completed step [9/11]: snapshot_env (id=snapshot)
+[run 1] Completed step [10/11]: load_artifact (id=trial)
+[run 2] Completed step [7/11]: run_code (id=solve)
+[run 2] Completed step [8/11]: run_code (id=disarm)
+[run 2] Completed step [9/11]: snapshot_env (id=snapshot)
+[run 2] Completed step [10/11]: load_artifact (id=trial)
+LITELLM_API_KEY unavailable; verifier won't have LLM creds
+LITELLM_BASE_URL unavailable; verifier won't have LLM base URL
+LITELLM_API_KEY unavailable; verifier won't have LLM creds
+LITELLM_BASE_URL unavailable; verifier won't have LLM base URL
+[run 1] Completed step [4/11]: load_artifact (id=pack)
+[run 1] Completed step [11/11]: run_container_unit_tests_verifier (id=grade)
+[run 1] score (verifier_id=grade): 1.0
+[run 1] passed (grade: 1)
+[run 2] Completed step [4/11]: load_artifact (id=pack)
+[run 2] Completed step [11/11]: run_container_unit_tests_verifier (id=grade)
+[run 2] score (verifier_id=grade): 1.0
+[run 2] passed (grade: 1)
+
+[run 1] Task context written to: /tmp/taskid=local-cdb-benchlab-solve-mb-10-89d0aacef810-runb6d4cf/local-cdb-benchlab-solve-mb-10-89d0aacef810_70c3ea6b.json
+[run 2] Task context written to: /tmp/taskid=local-cdb-benchlab-solve-mb-10-89d0aacef810-runb6d4cf/local-cdb-benchlab-solve-mb-10-89d0aacef810_5fdb9d23.json
+All 2 runs completed!

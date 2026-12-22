@@ -1,0 +1,47 @@
+Fetching task: id=@local/~/cdb/benchlab-solve-mb-10 version=latest...
+Found task: id=@local/~/cdb/benchlab-solve-mb-10 version=1 steps=11
+                                          _
+                __ _   __ _   ___  _ __  | |_    ___  _ __ __   __
+               / _` | / _` | / _ \| '_ \ | __|  / _ \| '_ \\ \ / /
+              | (_| || (_| ||  __/| | | || |_  |  __/| | | |\ V /
+               \__,_| \__, | \___||_| |_| \__|  \___||_| |_| \_/
+                      |___/
+
+[run 1] Submitted run local-9871b74dd14c412fac8e2ba9d692e16c (instance @local/~/cdb/benchlab-solve-mb-10-k56z82d7)
+[run 2] Submitted run local-83069b747c1e47efbdebadc177873ecd (instance @local/~/cdb/benchlab-solve-mb-10-pbj1cqg5)
+[run 1] Run RUNNING
+[run 2] Run RUNNING
+[run 1] Completed step [1/11]: deploy_env (id=env)
+[run 1] Completed step [2/11]: deploy_sandbox (id=sandbox)
+[run 1] Completed step [3/11]: run_docker_container (id=box)
+[run 2] Completed step [1/11]: deploy_env (id=env)
+[run 2] Completed step [2/11]: deploy_sandbox (id=sandbox)
+[run 2] Completed step [3/11]: run_docker_container (id=box)
+[run 1] Completed step [5/11]: load_artifact (id=load)
+[run 1] Completed step [6/11]: run_code (id=arm)
+[run 2] Completed step [5/11]: load_artifact (id=load)
+[run 2] Completed step [6/11]: run_code (id=arm)
+[run 1] Completed step [7/11]: run_code (id=solve)
+[run 1] Completed step [8/11]: run_code (id=disarm)
+[run 1] Completed step [9/11]: snapshot_env (id=snapshot)
+[run 2] Completed step [7/11]: run_code (id=solve)
+[run 2] Completed step [8/11]: run_code (id=disarm)
+LITELLM_API_KEY unavailable; verifier won't have LLM creds
+LITELLM_BASE_URL unavailable; verifier won't have LLM base URL
+[run 1] Completed step [10/11]: load_artifact (id=trial)
+[run 1] Completed step [4/11]: load_artifact (id=pack)
+[run 2] Completed step [9/11]: snapshot_env (id=snapshot)
+[run 2] Completed step [10/11]: load_artifact (id=trial)
+LITELLM_API_KEY unavailable; verifier won't have LLM creds
+LITELLM_BASE_URL unavailable; verifier won't have LLM base URL
+[run 1] Completed step [11/11]: run_container_unit_tests_verifier (id=grade)
+[run 1] score (verifier_id=grade): 1.0
+[run 1] Run COMPLETED
+[run 2] Completed step [4/11]: load_artifact (id=pack)
+[run 2] Completed step [11/11]: run_container_unit_tests_verifier (id=grade)
+[run 2] score (verifier_id=grade): 1.0
+[run 2] Run COMPLETED
+
+[run 1] Task context written to: /tmp/taskid=local-cdb-benchlab-solve-mb-10-89d0aacef810-run927b35/local-cdb-benchlab-solve-mb-10-89d0aacef810_8391b872.json
+[run 2] Task context written to: /tmp/taskid=local-cdb-benchlab-solve-mb-10-89d0aacef810-run927b35/local-cdb-benchlab-solve-mb-10-89d0aacef810_390e8d4a.json
+All 2 runs completed!

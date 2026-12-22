@@ -1,0 +1,129 @@
+Fetching task: id=@local/~/cdb/benchlab-solve-mb-10 version=latest...
+Found task: id=@local/~/cdb/benchlab-solve-mb-10 version=1 steps=11
+                                          _
+                __ _   __ _   ___  _ __  | |_    ___  _ __ __   __
+               / _` | / _` | / _ \| '_ \ | __|  / _ \| '_ \\ \ / /
+              | (_| || (_| ||  __/| | | || |_  |  __/| | | |\ V /
+               \__,_| \__, | \___||_| |_| \__|  \___||_| |_| \_/
+                      |___/
+
+Submitted run local-82eb6ba44f434957adb1738e0a768308 (instance @local/~/cdb/benchlab-solve-mb-10-1e9iqufm)
+Run RUNNING
+env_deploy_provider_attempt env_id=@local/~/cdb/desktop-benchlab provider=DrumsSandboxProvider status=failure duration_s=119.0 error_type=DrumsUnreachable error=DrumsUnreachable("Can't reach the Drums host at https://127.0.0.1:9 (ConnectError: All connection attempts failed). The host may be stopped: ask your Drums contact to start it. If it should be running, check that this machine can open https://127.0.0.1:9 (no proxy or firewall in the way)")
+Step env failed (fatal): Can't reach the Drums host at https://127.0.0.1:9 (ConnectError: All connection attempts failed). The host may be stopped: ask your Drums contact to start it. If it should be running, check that this machine can open https://127.0.0.1:9 (no proxy or firewall in the way)
+Run local-82eb6ba44f434957adb1738e0a768308 failed
+Traceback (most recent call last):
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpcore/_async/connection.py", line 101, in handle_async_request
+    raise exc
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpcore/_async/connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpcore/_async/connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpcore/_backends/auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpcore/_backends/anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/drums_agentenv/client.py", line 147, in call
+    r = await self._http.request(method, path, json=body)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/runner/local_runner.py", line 224, in _run
+    await run_task
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/task/task.py", line 472, in run
+    return await self._run(
+           ^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/task/task.py", line 567, in _run
+    await self._handle_failure(first_error_step_id, first_error, context, instance_id, state.epoch)
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/task/task.py", line 858, in _handle_failure
+    raise error
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/task/task.py", line 657, in _run_one
+    await step.execute(context)
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/task_step/task_steps/deploy_env.py", line 208, in execute
+    deployed_env = await env.deploy(**deploy_kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/env/envs/computer/env.py", line 295, in deploy
+    return await deploy_through_provider(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/env/envs/_deployment.py", line 68, in deploy_through_provider
+    deployed = await provider.deploy(env, sandbox_provider, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/providers/env_providers/env_computer_provider.py", line 128, in deploy
+    return await self._run(sandbox_provider, env.id, attempt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/providers/env_providers/env_provider.py", line 151, in _run
+    return await self._attempt(sandbox_providers[0], env_id, attempt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/providers/env_providers/env_provider.py", line 172, in _attempt
+    result = await attempt(sandbox_provider)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/providers/env_providers/env_computer_provider.py", line 177, in _boot
+    booted = await boot(
+             ^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/env/envs/computer/utils/boot.py", line 198, in boot
+    sandbox = await sandbox_provider.create_container(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/agent_env/providers/sandbox_providers/sandbox_provider.py", line 702, in wrapper
+    sandbox = await method(*args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/drums_agentenv/provider.py", line 570, in create_container
+    await self.ready()
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/drums_agentenv/provider.py", line 347, in ready
+    remote = await self._client().edge_config()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/drums_agentenv/client.py", line 273, in edge_config
+    return await self.call("GET", "/edge/v1/config", retry=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venv/lib/python3.12/site-packages/drums_agentenv/client.py", line 150, in call
+    raise DrumsUnreachable(unreachable_message(self.url, e)) from e
+drums_agentenv.client.DrumsUnreachable: Can't reach the Drums host at https://127.0.0.1:9 (ConnectError: All connection attempts failed). The host may be stopped: ask your Drums contact to start it. If it should be running, check that this machine can open https://127.0.0.1:9 (no proxy or firewall in the way)
+Failed step [1/11]: deploy_env (id=env)
+Run FAILED: DrumsUnreachable: Can't reach the Drums host at https://127.0.0.1:9 (ConnectError: All connection attempts failed). The host may be stopped: ask your Drums contact to start it. If it should be running, check that this machine can open https://127.0.0.1:9 (no proxy or firewall in the way)
+
+Task context written to: /tmp/taskid=local-cdb-benchlab-solve-mb-10-89d0aacef810-runec9b15/local-cdb-benchlab-solve-mb-10-89d0aacef810_81f56905.json

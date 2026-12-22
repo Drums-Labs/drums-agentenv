@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "drums-agentenv"
+version = "0.3.0"
+description = "Drums desktops as an AgentEnv sandbox provider"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Drums Labs, Inc." }]
+requires-python = ">=3.11.4"
+dependencies = ["httpx>=0.27"]
+
+[project.optional-dependencies]
+agentenv = ["agentenv-framework>=0.9.1497"]
+dev = ["agentenv-framework>=0.9.1497", "pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+drums-agentenv = "drums_agentenv.cli:main"
+
+[project.entry-points."agent_env.sandbox_providers"]
+drums = "drums_agentenv.provider:DrumsSandboxProvider"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["uv.lock", ".gitignore", ".github", "release", "RELEASE.md"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/drums_agentenv"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

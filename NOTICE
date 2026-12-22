@@ -1,0 +1,8 @@
+drums-agentenv
+Copyright 2026 Drums Labs, Inc.
+
+This product is licensed under the Apache License, Version 2.0. See LICENSE.
+
+`drums-agentenv bench` works with the Cua Driver Bench bundle and the trycua task pack it fetches, which you set up
+yourself. Neither ships with this package, and each has a licence of its own. `bench variants` reads the values it
+needs from your copy when it runs.

@@ -1,0 +1,15 @@
+# Nothing is needed here: after `drums-agentenv login`, `agent-env task run --id TASK-ID --env-sandbox drums` finds the
+# endpoint and key. Only the desktop (deploy_env) moves to Drums; [sandbox] default stays as it is.
+#
+# Add this section to .agentenv/config.toml only to set something for one project. It wins over DRUMS_URL,
+# DRUMS_TOKEN and the saved login.
+
+[sandbox.providers.drums.config]
+url = "https://drums.example.com"     # the endpoint you were given
+# token = "env:DRUMS_TOKEN"           # or "secret:NAME" from your secret store; never the key itself
+
+# Everything else comes from the endpoint. Set a key here only to override it:
+# busy_wait_s = 120                   # how long a new desktop waits while the host is full
+# max_concurrency = 64                # desktop creates in flight at once
+# container_reach = "auto"            # loopback port URLs for an agent container: auto, relay, rewrite or off
+# templates = { "registry.example.com/computer:tag" = "template-id" }   # image -> template
