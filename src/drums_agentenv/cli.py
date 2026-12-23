@@ -678,27 +678,33 @@ _RESULT = re.compile(_TAG + r"(?P<word>passed|below threshold|scored below 1|gra
 _RUN_END = re.compile(_TAG + r"Run (?P<status>COMPLETED|FAILED|CANCELED|CANCELLED)\b:?\s*(?P<error>.*)$")
 _SCORE = re.compile(_TAG + r"score \(verifier_id=(?P<vid>[^)]*)\): (?P<score>\S+)$")
 _FAILED_STEP = re.compile(_TAG + r"Failed step \[\d+/\d+\]: \S+ \(id=(?P<step>[^)]*)\)$")
-_WORST_FIRST = ("infra", "failed", "cancelled", "unscored", "passed")
+_WORST_FIRST = ("infra", "failed", "cancelled", "unknown", "unscored", "passed")
 
 
 def outcome_of(output: str) -> tuple[str, str]:
     """(passed | failed | infra | cancelled | unscored | unknown, the run's line) from `agent-env task run` output (unscored:
     the run went to the end and no step grades the task): the result line
     AgentEnv 0.9.1714 and later print, else how the run ended and its graders' scores, as earlier versions print them.
-    With several runs (--k), the worst of them. unknown when the output has neither: agent-env stopped before a run
-    ended, or printed it in words this version doesn't know."""
+    A task with several graders and no headline ends "graded, no single headline (...)", which is no verdict: its
+    graders' own score lines decide. With several runs (--k), the worst of them. unknown when the output has neither:
+    agent-env stopped before a run ended, or printed it in words this version doesn't know."""
     results: dict[str, tuple[str, str]] = {}
+    scores: dict[str, dict[str, str]] = {}
     for raw in output.splitlines():
         s = raw.strip()
         if m := _RESULT.match(s):
             results[m["tag"] or ""] = (m["word"], s)
+        elif m := _SCORE.match(s):
+            scores.setdefault(m["tag"] or "", {})[m["vid"]] = m["score"]
     if not results:
         return _run_end_outcome(output)
-    return min((_result_line_outcome(word, text) for word, text in results.values()),
+    return min((_result_line_outcome(word, text, scores.get(tag)) for tag, (word, text) in results.items()),
                key=lambda kt: _WORST_FIRST.index(kt[0]))
 
 
-def _result_line_outcome(word: str, text: str) -> tuple[str, str]:
+def _result_line_outcome(word: str, text: str, scores: Optional[dict] = None) -> tuple[str, str]:
+    if word == "graded":
+        return compat.scores_verdict(scores, text), text
     if word == "passed":
         return "passed", text
     if word == "cancelled":
@@ -903,9 +909,9 @@ def _pct(xs: list[float], p: float) -> Optional[float]:
 
 def _classify(events: list[dict], output: str, rc: Optional[int]) -> tuple[str, str]:
     """passed | failed (graded, didn't pass) | infra (no grade: a step outside the agent and the graders failed, or
-    the run died) | cancelled | unscored (ran to the end; no step grades the task) | unread (agent-env exited 0 but its output had no result this version can read), and
-    the run's line."""
-    _, line = outcome_of(output)
+    the run died) | cancelled | unscored (ran to the end; no step grades the task) | unread (agent-env exited 0 but
+    its result can't be read here), and the run's line."""
+    kind, line = outcome_of(output)
     res = next((e for e in reversed(events) if e.get("ev") == "result"), None)
     if res is not None:
         result, cause = res.get("result"), str(res.get("cause") or "")
@@ -917,11 +923,15 @@ def _classify(events: list[dict], output: str, rc: Optional[int]) -> tuple[str, 
             return "unscored", line
         if result == "ungraded" and (cause.startswith("infra") or cause in ("unclassified", "interrupted")):
             return "infra", line
-        return "failed", line
-    kind, line = outcome_of(output)
+        if result in ("below_threshold", "ungraded"):
+            return "failed", line
+        if result == "graded" and res.get("scores"):     # several graders, no headline: their stored scores decide
+            kind = compat.scores_verdict(res["scores"], line)
+        elif result != "graded":
+            kind = "unknown"
     if kind == "unknown" and rc == 0:
-        # agent-env says the run stood, in words this version can't read: neither a pass nor a failure
-        return "unread", "agent-env exited 0, but its output has no result this version can read; see the log"
+        # agent-env says the run stood, but its result can't be read here: neither a pass nor a failure
+        return "unread", "couldn't read the result" + (f": {line}" if line else "; see the log")
     if kind == "unknown":
         return "infra", (line or f"no result (exit {rc})")
     return kind, line
@@ -967,7 +977,7 @@ async def _phase(provider: str, task_ids: list[str], args, out_dir: str) -> dict
                            "desktop_ready_s": ready, "log": log,
                            "unmeasured": sorted({e["what"] for e in events if e.get("ev") == "hook_missing"})})
             mark = {"passed": "pass", "failed": "FAIL", "infra": "INFRA", "cancelled": "cancelled",
-                    "unscored": "unscored", "unread": "unread"}[kind]
+                    "unscored": "unscored", "unread": "couldn't read the result"}[kind]
             print(f"  {PROVIDER_NAMES.get(provider, provider):<12} {mark:<6} {secs:7.1f} s  {tid}", flush=True)
 
     print(f"{PROVIDER_NAMES.get(provider, provider)}: {len(task_ids)} task(s), {args.concurrency} at a time", flush=True)
@@ -996,8 +1006,8 @@ def table(rows: list[dict]) -> str:
              ("infra failures", [str(r["infra"]) for r in rows]),
              *([("no grader (unscored)", [str(r.get("unscored", 0)) for r in rows])]
                if any(r.get("unscored") for r in rows) else []),
-             *([("result not read", [str(r.get("unread", 0)) for r in rows])] if any(r.get("unread") for r in rows)
-               else []),
+             *([("couldn't read the result", [str(r.get("unread", 0)) for r in rows])]
+               if any(r.get("unread") for r in rows) else []),
              ("desktop ready p50", [sec(r["ready_p50"]) for r in rows]),
              ("desktop ready p99", [sec(r["ready_p99"]) for r in rows]),
              ("wall-clock", [sec(r["wall_s"]) for r in rows])]
@@ -1104,14 +1114,14 @@ async def compare(args) -> int:
     print()
     print(table(rows))
     print()
-    for note in ("passed: the run's result was passed.",
-                 "graded, not passed: graded below its threshold (the agent didn't solve it).",
+    for note in ("passed: AgentEnv says passed or, for a task with several graders and no headline, each scored 1.",
+                 "graded, not passed: a grade below what the task needs (the agent didn't solve it).",
                  "infra failures: no grade, because a step outside the agent and the graders failed, or the run "
                  "stopped.",
                  *(["no grader: the run went to the end, and no step of the task grades it (a check task): neither a "
                     "pass nor a failure."] if any(r.get("unscored") for r in rows) else []),
-                 *(["result not read: agent-env exited 0, but its output had no result line this version of "
-                    "drums-agentenv can read; each run's log has it."] if any(r.get("unread") for r in rows) else []),
+                 *(["couldn't read the result: agent-env exited 0, but this version of drums-agentenv can't tell from its "
+                    "scores or its output whether the run passed; each run's log has it."] if any(r.get("unread") for r in rows) else []),
                  "desktop ready: AgentEnv's deploy_env step, from its start until the computer answered its "
                  "readiness check. With fewer than 100 runs, p99 is the slowest one.",
                  f"wall-clock: first start to last end, {args.concurrency} task(s) at a time."):

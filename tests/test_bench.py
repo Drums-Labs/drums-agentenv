@@ -594,6 +594,23 @@ def test_eval_result_lines_of_agentenv_0_9_1714():
     assert evalpass.results("  [t run 1] PASSED\n  [t run 2] PASSED\n") == (2, 2)      # no closing line: count lines
 
 
+def test_eval_reads_the_scores_where_the_result_line_is_no_verdict(tmp_path):
+    score = "[t run {}] score (verifier_id={}): {}"
+    # up to 0.9.1683, PASSED means the run completed
+    old = "\n".join([score.format(1, "grade", 1.0), score.format(2, "grade", 0.0), "Results:", "  [t run 1] PASSED",
+                     "  [t run 2] PASSED", "", "All 2 runs completed!"])
+    assert evalpass.results(old) == (2, 1)
+    log = "\n".join([score.format(1, "a", 1.0), score.format(1, "b", 1.0), score.format(2, "a", 1.0),
+                     score.format(2, "b", 0.0), "Results:", "  [t run 1] graded, no single headline (a: 1, b: 1)",
+                     "  [t run 2] graded, no single headline (a: 1, b: 0)",
+                     "  [t run 3] graded, no single headline (a: 1, b: 1)", "", "All 3 runs completed!"])
+    assert evalpass.verdicts(log) == ["passed", "failed", "unknown"]
+    d = run_dir(tmp_path)
+    with open(os.path.join(d, "eval.log"), "w") as f:
+        f.write(log)
+    assert evalpass.analyze(d)["failures"]["couldn't read the result"] == 1
+
+
 def test_control_tokens_are_removed(tmp_path):
     d = run_dir(tmp_path)
     evalpass.strip_tokens(os.path.join(d, "out"))

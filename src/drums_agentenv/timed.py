@@ -3,7 +3,8 @@ FILE (JSON lines) how long each ``deploy_env`` step took and how the run ended. 
 trial through it, on local Docker and on Drums alike, so both are measured the same way.
 
   {"ev": "deploy_env", "secs": 9.13, "ok": true}       the env step: from its start until the computer is ready
-  {"ev": "result", "result": "passed", "cause": "none"} the run's stored result, as agent-env prints it
+  {"ev": "result", "result": "passed", "cause": "none", "scores": {"grade": 1.0}}
+                                                       the run's stored result, with each grader's score
 
 Nothing else changes: the run is agent-env's, with its arguments and its config. If a hook point is missing in this
 version of AgentEnv, a ``hook_missing`` line says so and the run goes on unmeasured.
@@ -16,6 +17,12 @@ import os
 import sys
 import time
 from collections.abc import Mapping
+
+
+def result_event(entry: Mapping) -> dict:
+    """The result line for one of AgentEnv's stored results."""
+    return {"ev": "result", "result": str(entry.get("result")), "cause": entry.get("cause"),
+            "cause_step": entry.get("cause_step"), "scores": dict(entry.get("scores") or {})}
 
 
 def main() -> None:
@@ -51,8 +58,7 @@ def main() -> None:
         def stored_and_recorded(task, instance):
             entries = getattr(instance, "result", None) or []
             if entries and isinstance(entries[-1], Mapping):
-                e = entries[-1]
-                record(ev="result", result=str(e.get("result")), cause=e.get("cause"), cause_step=e.get("cause_step"))
+                record(**result_event(entries[-1]))
             return stored(task, instance)
 
         result_line.stored = stored_and_recorded
