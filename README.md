@@ -113,7 +113,7 @@ per-run results go to `./drums-compare-TIME/summary.json`.
 
 `drums-agentenv bench` measures AgentEnv sandboxes on your machine with the tasks of the Cua Driver Bench bundle. You
 need what the bundle's README sets up (Docker, a registry on localhost:5000, AgentEnv, the bundle and its task pack),
-and the endpoint URL and key from your Drums contact.
+the endpoint URL from your Drums contact, and a key from the API keys page at console.drums.run.
 
 ```sh
 pip install drums-agentenv                             # into the environment that runs agent-env

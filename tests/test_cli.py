@@ -648,4 +648,12 @@ def test_compare_counts_an_unreadable_result_apart():
         {"outcome": "unread", "desktop_ready_s": [], "unmeasured": []},
         {"outcome": "passed", "desktop_ready_s": [], "unmeasured": []}]})]
     assert rows[0]["unread"] == 1 and rows[0]["infra"] == 0
-    assert "result not read" in cli.table(rows)
+    assert "couldn't read the result" in cli.table(rows)
+
+
+def test_quickstart_passes_a_run_whose_two_graders_scored_1(fake, monkeypatch, project, capsys):
+    Docker(monkeypatch)
+    ran(monkeypatch, 0, agentenv_output("0.9.1714-two-graders-pass"))
+    assert run_cli("quickstart", "--project", str(project)) == 0
+    out = capsys.readouterr().out
+    assert "ok    PASS @local/" in out and "FAIL" not in out

@@ -1,0 +1,20 @@
+Completed step [1/15]: deploy_env (id=env)
+Completed step [7/15]: start_computer_recording (id=record)
+Completed step [2/15]: deploy_sandbox (id=sandbox)
+Run RUNNING
+Completed step [3/15]: run_docker_container (id=box)
+Completed step [5/15]: deploy_agent (id=agent)
+Completed step [6/15]: add_skills (id=skills)
+Completed step [8/15]: run_code (id=arm)
+Completed step [9/15]: prompt_agent (id=task)
+Completed step [10/15]: run_code (id=disarm)
+Completed step [11/15]: end_computer_recording (id=end)
+Completed step [15/15]: env_outcome_verifier (id=gui_only)
+score (verifier_id=gui_only): 1.0
+Completed step [12/15]: snapshot_env (id=snapshot)
+Completed step [13/15]: load_artifact (id=trial)
+Completed step [4/15]: load_artifact (id=pack)
+Completed step [14/15]: run_container_unit_tests_verifier (id=grade)
+score (verifier_id=grade): 0.0
+graded, no single headline (gui_only: 1, grade: 0); name its headline in headline_verifiers
+Task completed!
