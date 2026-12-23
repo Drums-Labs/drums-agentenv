@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1
+
+- `login` asks for the key again when nothing was pasted at the prompt, up to 3 times in all. It also asks again when
+  the paste has spaces in it (a command copied by mistake), and never sends such a value or an empty key to the host.
+  Before, an empty paste ended login, and a pasted command went to the host and came back as a refused key.
+- The prompt and the messages for a missing or refused key name `drums_sk_` keys and say where to make one: the API
+  keys page at console.drums.run. Without a terminal, a missing key says to set `DRUMS_TOKEN` or pipe the key in.
+- README: where the key comes from, and that `agent-env task run --k N` runs 2 at a time unless the project's config
+  sets more workers, with the setting for 128.
+
 ## 0.3.0
 
 - `drums-agentenv bench all|eval|load|variants` measures AgentEnv sandboxes on your machine, from the Cua Driver Bench

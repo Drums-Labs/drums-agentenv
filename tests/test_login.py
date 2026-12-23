@@ -69,6 +69,74 @@ def test_login_at_a_terminal_asks_without_echo(endpoint, monkeypatch, capsys):
     assert "DRUMS_TOKEN  is set in this shell and wins over the saved key" in out and KEY not in out
 
 
+def _tokens_sent(endpoint, monkeypatch) -> list:
+    """Every key login hands to a client for the host, in order."""
+    sent = []
+    monkeypatch.setattr(cli, "AsyncDrums", lambda url, token, **kw: sent.append(token) or AsyncDrums(
+        url, token, transport=endpoint.transport(), retries=1))
+    return sent
+
+
+def test_login_at_a_terminal_asks_again_when_nothing_was_pasted(endpoint, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", Terminal())
+    pastes = iter(["", "  ", KEY])
+    asked = []
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt: asked.append(prompt) or next(pastes))
+    sent = _tokens_sent(endpoint, monkeypatch)
+    assert cli.main(["login", "--no-checks", "--url", URL]) == 0
+    err = capsys.readouterr().err
+    assert len(asked) == 3 and all("drums_sk_" in p and "drums_pk_" not in p for p in asked)
+    assert err.count("No key entered. Paste your key and press Enter.") == 2
+    assert sent == [KEY] and credentials.load() == {"url": URL, "token": KEY}
+
+
+def test_login_at_a_terminal_stops_after_three_empty_pastes_and_sends_nothing(endpoint, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", Terminal())
+    asked = []
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt: asked.append(prompt) or "")
+    sent = _tokens_sent(endpoint, monkeypatch)
+    assert cli.main(["login", "--url", URL]) == 1
+    err = capsys.readouterr().err
+    assert len(asked) == 3 and sent == [] and endpoint.calls == []
+    assert "No key given: run drums-agentenv login again and paste your key at the prompt." in err
+    assert err.count("Paste your key and press Enter.") == 2          # not after the last try
+    assert "API keys page at console.drums.run" in err and "drums_sk_" in err
+    assert not os.path.exists(credentials.path())
+
+
+def test_login_at_a_terminal_refuses_a_pasted_command_without_sending_it(endpoint, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", Terminal())
+    pastes = iter(["source ~/venv/bin/activate", KEY])
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt: next(pastes))
+    sent = _tokens_sent(endpoint, monkeypatch)
+    assert cli.main(["login", "--no-checks", "--url", URL]) == 0
+    out, err = capsys.readouterr()
+    assert "That isn't a Drums key: it has spaces in it. Paste your key and press Enter." in err
+    assert sent == [KEY] and "source ~/venv" not in out + err
+
+
+@pytest.mark.parametrize("drums_token", [None, "", "  "])
+def test_login_without_a_terminal_and_no_key_says_how_to_give_one(endpoint, monkeypatch, capsys, drums_token):
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+    if drums_token is not None:
+        monkeypatch.setenv("DRUMS_TOKEN", drums_token)
+    sent = _tokens_sent(endpoint, monkeypatch)
+    assert cli.main(["login", "--url", URL]) == 1
+    err = capsys.readouterr().err
+    assert "No key given: set DRUMS_TOKEN, or pipe it in: drums-agentenv login --url URL < keyfile." in err
+    assert "Make one on the API keys page at console.drums.run (it starts with drums_sk_)." in err
+    assert "refused" not in err and sent == [] and endpoint.calls == []
+
+
+def test_login_without_a_terminal_refuses_a_value_with_spaces(endpoint, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", io.StringIO("not a key\n"))
+    sent = _tokens_sent(endpoint, monkeypatch)
+    assert cli.main(["login", "--url", URL]) == 1
+    err = capsys.readouterr().err
+    assert "That isn't a Drums key: it has spaces in it. Nothing was sent to the host." in err
+    assert sent == [] and endpoint.calls == [] and "not a key" not in err
+
+
 def test_login_takes_drums_token_when_not_at_a_terminal(endpoint, monkeypatch):
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     monkeypatch.setenv("DRUMS_TOKEN", KEY)
@@ -81,6 +149,7 @@ def test_login_with_a_wrong_key_saves_nothing_and_says_what_to_do(endpoint, monk
     assert cli.main(["login", "--url", URL]) == 1
     out = capsys.readouterr().out
     assert "FAIL  key accepted" in out and "Run `drums-agentenv login` again" in out and "nothing was saved" in out
+    assert "drums_sk_ key" in out and "API keys page at console.drums.run" in out and "drums_pk_ key" not in out
     assert "this machine" in out and "create a desktop" not in out           # the machine checks ran; no desktop
     assert "drums_pk_wrong" not in out
     assert not os.path.exists(credentials.path())

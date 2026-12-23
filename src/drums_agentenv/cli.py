@@ -479,11 +479,37 @@ async def doctor(args) -> int:
 
 
 # login --------------------------------------------------------------------------------------------------------------
+KEY_PROMPT = "Drums key (drums_sk_..., not shown as you paste it): "
+KEY_TRIES = 3
+NO_KEY_YET = "No key yet? Make one on the API keys page at console.drums.run (it starts with drums_sk_)."
+
+
+def _not_a_key(value: str) -> str:
+    """Why `value` can't be a Drums key, or "" when it may be one. Only a value that may be a key goes to the host."""
+    if not value:
+        return "No key entered."
+    if any(c.isspace() for c in value):
+        return "That isn't a Drums key: it has spaces in it."
+    return ""
+
+
+def _at_a_terminal() -> bool:
+    return sys.stdin is not None and sys.stdin.isatty()
+
+
 def _read_key() -> str:
-    """The key: typed or pasted at a hidden prompt on a terminal; otherwise DRUMS_TOKEN, else the first line of
-    stdin (`drums-agentenv login < keyfile`)."""
-    if sys.stdin is not None and sys.stdin.isatty():
-        return getpass.getpass("Drums key (drums_pk_..., not shown as you paste it): ").strip()
+    """The key: typed or pasted at a hidden prompt on a terminal, asked up to 3 times in all while nothing, or
+    something that can't be a key, was pasted; otherwise DRUMS_TOKEN, else the first line of stdin
+    (`drums-agentenv login < keyfile`)."""
+    if _at_a_terminal():
+        key = getpass.getpass(KEY_PROMPT).strip()
+        for _ in range(KEY_TRIES - 1):
+            why = _not_a_key(key)
+            if not why:
+                break
+            print(f"{why} Paste your key and press Enter.", file=sys.stderr, flush=True)
+            key = getpass.getpass(KEY_PROMPT).strip()
+        return key
     if os.environ.get("DRUMS_TOKEN", "").strip():
         return os.environ["DRUMS_TOKEN"].strip()
     return (sys.stdin.readline() if sys.stdin is not None else "").strip()
@@ -513,9 +539,15 @@ async def login(args) -> int:
         return 1
     url = credentials.normalize_url(url)
     token = _read_key()
-    if not token:
-        print("No key given: paste the drums_pk_ key you were given at the prompt (or pipe it in: drums-agentenv "
-              "login --url URL < keyfile)", file=sys.stderr)
+    why = _not_a_key(token)
+    if why and token:
+        print(f"{why} Nothing was sent to the host. Run drums-agentenv login again with the whole key.",
+              file=sys.stderr)
+        return 1
+    if why:
+        how = ("run drums-agentenv login again and paste your key at the prompt" if _at_a_terminal() else
+               "set DRUMS_TOKEN, or pipe it in: drums-agentenv login --url URL < keyfile")
+        print(f"No key given: {how}. {NO_KEY_YET}", file=sys.stderr)
         return 1
     print(f"the Drums host {url}", flush=True)
     saved_to: list[str] = []

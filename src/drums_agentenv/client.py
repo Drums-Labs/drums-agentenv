@@ -41,8 +41,9 @@ _ADMISSION_REASONS = {"memory": "not enough free memory for another desktop",
 def _hint(status: int, method: str, path: str) -> str:
     """What to do about a refusal, in one sentence."""
     if status == 401:
-        return ("the Drums key was refused. Run `drums-agentenv login` again and paste the whole drums_pk_ key you "
-                "were given (if you set DRUMS_TOKEN, it wins over the saved key: fix or unset it)")
+        return ("the Drums key was refused. Run `drums-agentenv login` again and paste the whole drums_sk_ key, or "
+                "make a new one on the API keys page at console.drums.run (if you set DRUMS_TOKEN, it wins over the "
+                "saved key: fix or unset it)")
     if status == 403:
         return "this key may not do that on this endpoint; ask your Drums contact which endpoint your key is for"
     if status == 404 and method == "POST" and path == "/v1/slots":
@@ -130,7 +131,7 @@ class AsyncDrums:
     """One connection to a Drums API. Every method is a coroutine; creates run concurrently up to ``max_concurrency``.
 
     ``url``: the endpoint you were given (``https://drums.example.com``), or ``http://127.0.0.1:7070`` for a drumsd
-    you run, through an ssh tunnel. ``token``: your ``drums_pk_`` key, or the host token for drumsd. Both default to
+    you run, through an ssh tunnel. ``token``: your ``drums_sk_`` key, or the host token for drumsd. Both default to
     ``DRUMS_URL`` / ``DRUMS_TOKEN``, then to the login ``drums-agentenv login`` saved.
 
     A create the host refuses as full (429) is retried for up to ``busy_wait_s`` seconds, then raises ``HostFull``.
