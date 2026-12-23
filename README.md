@@ -5,8 +5,9 @@ computer env) moves to Drums, where it is restored from a snapshot of a running 
 
 ## Quickstart
 
-You need a Linux machine where your AgentEnv project already runs on local Docker, Python 3.11.4 or later, and the
-endpoint URL and key from your Drums contact.
+You need a Linux machine where your AgentEnv project already runs on local Docker, Python 3.11.4 or later, the
+endpoint URL from your Drums contact, and a key from the API keys page at console.drums.run (it starts with
+`drums_sk_`).
 
 **1. Install**, into the environment that runs `agent-env`:
 
@@ -31,7 +32,18 @@ agent-env task run --id @local/~/YOUR-FOLDER/benchlab-solve-mb-10 --env-sandbox 
 If anything fails later, `drums-agentenv doctor` makes the same checks as login, with the saved key.
 
 `--env-sandbox drums` moves only the desktops. Your agent, graders and other containers stay on local Docker. No
-`.agentenv/config.toml` change is needed. `--k N` runs the task N times at once.
+`.agentenv/config.toml` change is needed to run on Drums.
+
+`--k N` runs the task N times, but AgentEnv's local runner runs 2 at a time unless your config sets more workers. To
+run up to 128 at once, put this in `.agentenv/config.toml` (if it already has a `[runner]`, set `workers` there):
+
+```toml
+[runner]
+impl = "agent_env.runner.local_runner:LocalRunner"
+
+[runner.config]
+workers = 128
+```
 
 Instead of logging in, you can set both in the environment, which wins over the saved login:
 
@@ -53,8 +65,8 @@ stops at its desktop step with a message that names the computer it needs. Run i
 
 Every failure says what happened and what to do next. The common ones:
 
-- **The key is refused**: run `drums-agentenv login` again with the whole `drums_pk_` key. If `DRUMS_TOKEN` is set,
-  it wins over the saved key.
+- **The key is refused**: run `drums-agentenv login` again with the whole `drums_sk_` key, or make a new one on the
+  API keys page at console.drums.run. If `DRUMS_TOKEN` is set, it wins over the saved key.
 - **The host can't be reached**: it may be stopped. Ask your Drums contact to start it.
 - **Docker isn't running**: start it (`sudo systemctl start docker`). AgentEnv still runs your agent and graders in
   local Docker.

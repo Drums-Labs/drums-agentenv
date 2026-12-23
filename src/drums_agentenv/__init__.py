@@ -5,4 +5,4 @@ from drums_agentenv.desktop import CommandResult, Desktop, create_many
 
 __all__ = ["AsyncDrums", "CommandResult", "DEFAULT_TEMPLATE", "Desktop", "DesktopNotFound", "DrumsAPIError",
            "DrumsUnreachable", "create_many"]
-__version__ = "0.3.0"
+__version__ = "0.3.1"
