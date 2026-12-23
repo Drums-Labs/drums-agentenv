@@ -24,7 +24,7 @@ per-run context, control tokens removed), trials.jsonl and summary.json.
 Definitions: pass = AgentEnv's result line says passed or, where that line is no verdict (PASSED up to 0.9.1683 means
 the run completed; 0.9.1714 says "graded, no single headline" for several graders), every grader scored 1. Ready = the task's ``env`` step, from the
 run's seed record to the env step's record. Failure classes: setup = failed before the scripted solve began (steps env,
-sandbox, box, pack, load, arm); infrastructure = failed at or after it, not through the solve's own result."""
+sandbox, box, pack, load, arm); infrastructure = failed at or after it, a crashed grader included; graded = the graders scored it below 1."""
 
 from __future__ import annotations
 
@@ -285,7 +285,7 @@ def results(log: str) -> tuple[int, int]:
 
 
 def verdicts(log: str) -> list[str]:
-    """passed, failed or unknown (the result can't be read) for each result line. "PASSED" (up to 0.9.1683: the run
+    """passed, failed (graded, didn't pass), infra (no grade) or unknown (can't be read) for each result line. "PASSED" (up to 0.9.1683: the run
     completed) and "graded, no single headline" (0.9.1714: several graders) say nothing of the grade, so the graders'
     own score lines decide; a "PASSED" with no score line stays passed."""
     scores: dict[tuple[str, str], dict[str, str]] = {}
@@ -294,10 +294,13 @@ def verdicts(log: str) -> list[str]:
     out = []
     for task, run, text in RESULT.findall(log):
         got = scores.get((task, run))
-        if re.match(r"graded\b", text) or (got and re.match(r"PASSED\b", text)):
-            out.append(compat.scores_verdict(got, text))
+        if compat.grader_crashed(text):
+            out.append("infra")
+        elif re.match(r"graded\b", text) or (got and re.match(r"PASSED\b", text)):
+            out.append(compat.scores_verdict(got))
         else:
-            out.append("passed" if re.match(r"(PASSED|passed)\b", text) else "failed")
+            out.append("passed" if re.match(r"(PASSED|passed)\b", text) else
+                       "failed" if re.match(r"(below threshold|scored below 1)\b", text) else "infra")
     return out
 
 
@@ -326,10 +329,8 @@ def analyze(d: str) -> dict:
             if first is None:
                 done = [s for s in ORDER if s in steps and steps[s]["status"] == "success"]
                 first = next((s for s in ORDER if s not in done), "?")
-            if bad == ["grade"] and not r.get("error"):
-                rec["fail"] = "graded"            # the grade ran and failed its checks: a plain fail, not infra
-            else:
-                rec["fail"] = "setup" if first in SETUP else "infrastructure"
+            # a grade step that failed crashed or timed out: these graders score a miss 0 and end normally
+            rec["fail"] = "setup" if first in SETUP else "infrastructure"
             rec["failing_step"] = first
         trials.append(rec)
     tl = []
@@ -361,6 +362,8 @@ def analyze(d: str) -> dict:
     for t in trials:
         if "fail" in t:
             fails[t["fail"]] = fails.get(t["fail"], 0) + 1
+    if missed := verdicts(log).count("failed"):
+        fails["graded"] = missed
     if unread := verdicts(log).count("unknown"):
         fails["couldn't read the result"] = unread
     lo, hi = wilson(passed, n)

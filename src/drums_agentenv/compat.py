@@ -40,13 +40,21 @@ def agentenv_status(version: Optional[str]) -> tuple[str, str]:
                         f"agentenv-framework=={RECOMMENDED_AGENTENV}) and try again")
 
 
-def scores_verdict(scores: Optional[dict], line: str = "") -> str:
-    """passed when every grader scored at least 1, failed when one scored less, unknown when there is no score, one
-    can't be read, or `line` says a grader failed and so gave none."""
+def scores_verdict(scores: Optional[dict]) -> str:
+    """passed when every grader scored at least 1, failed when one scored less, unknown when there is no score or one
+    can't be read."""
     try:
         values = [float(v) for v in (scores or {}).values()]
     except (TypeError, ValueError):
         return "unknown"
     if any(v < 1 for v in values):
         return "failed"
-    return "passed" if values and all(v >= 1 for v in values) and "verifier_failed" not in line else "unknown"
+    return "passed" if values and all(v >= 1 for v in values) else "unknown"
+
+
+_GRADER_CRASHED = re.compile(r"^(\[run \d+\] )?(ungraded: verifier_failed\b|graded\b.*\(verifier_failed\))")
+
+
+def grader_crashed(line: str) -> bool:
+    """Whether 0.9.1714's result line says a grader the result needs crashed or timed out, and so gave no grade."""
+    return bool(_GRADER_CRASHED.match(line))

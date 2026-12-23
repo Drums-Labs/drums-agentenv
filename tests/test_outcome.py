@@ -3,7 +3,8 @@
 tests/fixtures/agentenv holds real output of `agent-env task run --id @local/~/cdb/benchlab-solve-mb-10` (Cua Driver
 Bench), captured on Linux on 2026-12-21: VERSION-pass on local Docker, VERSION-k2 with --k 2 on local Docker,
 VERSION-infra on Drums with the host unreachable, and 0.9.1683-pass-drums on a Drums host (its port URL replaced).
-0.9.1714-two-graders-pass and -fail are the step, score and result lines of two real model runs with two graders each.
+0.9.1714-two-graders-pass and -fail are the step, score and result lines of two real model runs with two graders each, and
+VERSION-grader-crash those of a small task on local Docker whose grader runs past its time limit (2026-12-23).
 0.9.1714 prints a result line ("passed (grade: 1)"); 0.9.1497 and 0.9.1683 end a run with "Run COMPLETED" or
 "Run FAILED: ..." after each grader's "score (verifier_id=grade): 1.0".
 """
@@ -147,13 +148,28 @@ def test_the_stored_scores_decide_not_the_sentence():
     (None, {}, "graded, no single headline (a: 1, b: 1)"),                             # no score but the sentence's
     ("graded", {}, "graded, no single headline"),
     ("graded", {"a": None, "b": 1.0}, "graded, no single headline (b: 1)"),
-    ("graded", {"a": 1.0}, "graded, no single headline (a: 1); flagged: b (verifier_failed)"),
     ("a_new_word", {"a": 1.0}, "a new word (a: 1)"),
 ])
 def test_a_result_that_cant_be_read_is_never_not_passed(result, scores, text):
     events = [{"ev": "result", "result": result, "cause": "none", "scores": scores}] if result else []
     kind, line = cli._classify(events, text, 0)
     assert kind == "unread" and "couldn't read the result" in line
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_a_grader_that_crashes_is_an_infra_failure(version):
+    # real output: a task on local Docker whose grader runs past its time limit
+    text = output(f"{version}-grader-crash")
+    assert cli.outcome_of(text)[0] == "infra"
+    events = [] if version != "0.9.1714" else [
+        timed.result_event({"result": "ungraded", "cause": "verifier_failed", "cause_step": "grade", "scores": {}})]
+    kind, line = cli._classify(events, text, 1)
+    assert kind == "infra" and "timed out" in line
+
+
+def test_one_of_two_graders_crashing_is_an_infra_failure():
+    line = "graded, no single headline (a: 1); flagged: b (verifier_failed)"
+    assert cli._classify(stored(a=1.0), line, 0)[0] == "infra"
 
 
 def test_the_worst_of_several_runs_with_two_graders():

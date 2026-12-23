@@ -563,7 +563,7 @@ def run_dir(tmp_path):
 def test_eval_analysis_classes_and_counts(tmp_path):
     s = evalpass.analyze(run_dir(tmp_path))
     assert (s["trials"], s["passed"]) == (6, 3)
-    assert s["failures"] == {"setup": 1, "infrastructure": 1, "graded": 1}
+    assert s["failures"] == {"setup": 1, "infrastructure": 2}         # i4's grader crashed
     assert s["ready_s_p50"] == 3.0 and s["desktops"] == 1 and s["desktop_hours"] == 1.0
     lo, hi = s["wilson95"]
     assert 0.18 < lo < 0.19 and 0.81 < hi < 0.82
@@ -605,10 +605,13 @@ def test_eval_reads_the_scores_where_the_result_line_is_no_verdict(tmp_path):
                      "  [t run 2] graded, no single headline (a: 1, b: 0)",
                      "  [t run 3] graded, no single headline (a: 1, b: 1)", "", "All 3 runs completed!"])
     assert evalpass.verdicts(log) == ["passed", "failed", "unknown"]
+    crashed = "ungraded: verifier_failed (the grader failed, so the agent wasn't scored) at step 'grade': RuntimeError"
+    assert evalpass.verdicts(f"  [t run 1] {crashed}\n  [t run 2] below threshold (grade: 0)") == ["infra", "failed"]
     d = run_dir(tmp_path)
     with open(os.path.join(d, "eval.log"), "w") as f:
         f.write(log)
-    assert evalpass.analyze(d)["failures"]["couldn't read the result"] == 1
+    fails = evalpass.analyze(d)["failures"]
+    assert fails["couldn't read the result"] == 1 and fails["graded"] == 1
 
 
 def test_control_tokens_are_removed(tmp_path):

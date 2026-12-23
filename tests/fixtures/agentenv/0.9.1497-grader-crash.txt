@@ -1,0 +1,6 @@
+Completed step [1/3]: deploy_sandbox (id=sandbox)
+Completed step [2/3]: run_docker_container (id=box)
+Run RUNNING
+Run local-74b2215d9df4404bb345a51cc35322ac failed
+Failed step [3/3]: run_container_unit_tests_verifier (id=grade)
+Run FAILED: RuntimeError: Verifier 'grade' timed out after 2s

@@ -703,8 +703,10 @@ def outcome_of(output: str) -> tuple[str, str]:
 
 
 def _result_line_outcome(word: str, text: str, scores: Optional[dict] = None) -> tuple[str, str]:
+    if compat.grader_crashed(text):
+        return "infra", text
     if word == "graded":
-        return compat.scores_verdict(scores, text), text
+        return compat.scores_verdict(scores), text
     if word == "passed":
         return "passed", text
     if word == "cancelled":
@@ -883,7 +885,7 @@ async def quickstart(args) -> int:
             fix = (f"the task isn't in your AgentEnv store yet: run it once on local Docker (agent-env run . --task "
                    f"{task_id.rsplit('/', 1)[-1]}), then run quickstart again")
         elif kind == "infra":
-            fix = "the desktop or another step failed before grading; send the lines below to your Drums contact"
+            fix = "the desktop, a grader or another step failed, so the run has no grade; send the lines below to your Drums contact"
         elif kind == "failed":
             fix = "the run finished but didn't pass; the same task on local Docker should be checked (compare)"
         elif kind == "cancelled":
@@ -908,7 +910,7 @@ def _pct(xs: list[float], p: float) -> Optional[float]:
 
 
 def _classify(events: list[dict], output: str, rc: Optional[int]) -> tuple[str, str]:
-    """passed | failed (graded, didn't pass) | infra (no grade: a step outside the agent and the graders failed, or
+    """passed | failed (graded, didn't pass) | infra (no grade: a grader crashed, a step outside the agent failed, or
     the run died) | cancelled | unscored (ran to the end; no step grades the task) | unread (agent-env exited 0 but
     its result can't be read here), and the run's line."""
     kind, line = outcome_of(output)
@@ -921,12 +923,13 @@ def _classify(events: list[dict], output: str, rc: Optional[int]) -> tuple[str, 
             return "cancelled", line
         if result == "ungraded" and cause == "none":     # AgentEnv's unscored: no step grades the task
             return "unscored", line
-        if result == "ungraded" and (cause.startswith("infra") or cause in ("unclassified", "interrupted")):
+        if compat.grader_crashed(line) or (result == "ungraded" and (
+                cause.startswith("infra") or cause in ("unclassified", "interrupted", "verifier_failed"))):
             return "infra", line
         if result in ("below_threshold", "ungraded"):
             return "failed", line
         if result == "graded" and res.get("scores"):     # several graders, no headline: their stored scores decide
-            kind = compat.scores_verdict(res["scores"], line)
+            kind = compat.scores_verdict(res["scores"])
         elif result != "graded":
             kind = "unknown"
     if kind == "unknown" and rc == 0:
@@ -1116,7 +1119,7 @@ async def compare(args) -> int:
     print()
     for note in ("passed: AgentEnv says passed or, for a task with several graders and no headline, each scored 1.",
                  "graded, not passed: a grade below what the task needs (the agent didn't solve it).",
-                 "infra failures: no grade, because a step outside the agent and the graders failed, or the run "
+                 "infra failures: no grade, because a grader crashed, a step outside the agent failed, or the run "
                  "stopped.",
                  *(["no grader: the run went to the end, and no step of the task grades it (a check task): neither a "
                     "pass nor a failure."] if any(r.get("unscored") for r in rows) else []),

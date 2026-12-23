@@ -7,6 +7,8 @@
   read from the scores AgentEnv stores. `quickstart` had the same mistake, and reads the graders' score lines.
 - `bench eval` had it too, and up to AgentEnv 0.9.1683 it counted every completed run as passed, because `eval run`
   prints PASSED for those. The graders' scores now decide in both cases.
+- A grader that crashes or times out is an infra failure on every AgentEnv version. With 0.9.1714, `compare` counted it
+  as graded, not passed, and `bench eval` did on every version.
 - A result that can't be read is counted as "couldn't read the result", never as not passed.
 - README: the bench section says where the key comes from.
 
